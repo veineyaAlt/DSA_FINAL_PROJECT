@@ -1,0 +1,26 @@
+[Unit]
+Description=Secret Santa (Flask + SQLite, gunicorn)
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/srv/santa/app
+Environment=SANTADB=/srv/santa/data/santa.db
+# один раз сгенерируйте: python3 -c "import secrets; print(secrets.token_hex(32))"
+Environment=SECRET_KEY=CHANGE_ME_PASSWORD_TOKEN
+# Logging: journald
+ExecStart=/srv/santa/app/.venv/bin/gunicorn app:app \
+    --bind 127.0.0.1:8000 \
+    --workers 2 \
+    --access-logfile /var/log/santa/access.log \
+    --error-logfile /var/log/santa/error.log
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=full
+ReadWritePaths=/srv/santa/data /var/log/santa
+
+[Install]
+WantedBy=multi-user.target
